@@ -6,51 +6,50 @@ sidebar_position: 1
 
 ## 전체 시스템 아키텍처
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           USER INTERFACE LAYER                               │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
-│  │   CLI/API   │  │   Web UI    │  │   SDK       │  │   Webhook   │        │
-│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘        │
-└─────────┼────────────────┼────────────────┼────────────────┼────────────────┘
-          │                │                │                │
-          └────────────────┴────────────────┴────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          ORCHESTRATION LAYER                                 │
-│  ┌─────────────────────────────────────────────────────────────────────┐   │
-│  │                         ORCHESTRATOR AGENT                           │   │
-│  │  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐                  │   │
-│  │  │Task Router  │  │ State Mgmt  │  │ Error Handle│                  │   │
-│  │  └─────────────┘  └─────────────┘  └─────────────┘                  │   │
-│  └─────────────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────────────┘
-                                    │
-        ┌───────────────────────────┼───────────────────────────┐
-        │                           │                           │
-        ▼                           ▼                           ▼
-┌───────────────┐         ┌───────────────┐         ┌───────────────┐
-│ PLANNING LAYER│         │EXECUTION LAYER│         │VALIDATION LAYER│
-│               │         │               │         │               │
-│ ┌───────────┐ │         │ ┌───────────┐ │         │ ┌───────────┐ │
-│ │  Planner  │ │         │ │ Executor  │ │         │ │ Reviewer  │ │
-│ └───────────┘ │         │ └───────────┘ │         │ └───────────┘ │
-│               │         │       │       │         │               │
-│               │         │ ┌─────┴─────┐ │         │ ┌───────────┐ │
-│               │         │ │   Coder   │ │         │ │ Validator │ │
-│               │         │ └───────────┘ │         │ └───────────┘ │
-└───────────────┘         └───────────────┘         └───────────────┘
-        │                           │                           │
-        └───────────────────────────┼───────────────────────────┘
-                                    │
-                                    ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                          INFRASTRUCTURE LAYER                                │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐        │
-│  │   LLM API   │  │  Vector DB  │  │  Message Q  │  │  Observ.    │        │
-│  └─────────────┘  └─────────────┘  └─────────────┘  └─────────────┘        │
-└─────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph UI["🖥️ USER INTERFACE LAYER"]
+        CLI["CLI/API"]
+        WebUI["Web UI"]
+        SDK["SDK"]
+        Webhook["Webhook"]
+    end
+
+    subgraph Orch["🎯 ORCHESTRATION LAYER"]
+        subgraph OA["ORCHESTRATOR AGENT"]
+            TaskRouter["Task Router"]
+            StateMgmt["State Mgmt"]
+            ErrorHandle["Error Handle"]
+        end
+    end
+
+    subgraph Layers[""]
+        subgraph Planning["📋 PLANNING LAYER"]
+            Planner["Planner"]
+        end
+        subgraph Execution["⚡ EXECUTION LAYER"]
+            Executor["Executor"]
+            Coder["Coder"]
+        end
+        subgraph Validation["✅ VALIDATION LAYER"]
+            Reviewer["Reviewer"]
+            Validator["Validator"]
+        end
+    end
+
+    subgraph Infra["🔧 INFRASTRUCTURE LAYER"]
+        LLM["LLM API"]
+        VectorDB["Vector DB"]
+        MessageQ["Message Q"]
+        Observ["Observability"]
+    end
+
+    UI --> Orch
+    Orch --> Planning
+    Orch --> Execution
+    Orch --> Validation
+    Executor --> Coder
+    Layers --> Infra
 ```
 
 ## 레이어별 책임
@@ -203,34 +202,38 @@ class ValidationLayer:
 
 ## 데이터 흐름
 
-```
-┌──────────┐     ┌────────────┐     ┌─────────┐     ┌──────────┐
-│  User    │────▶│Orchestrator│────▶│ Planner │────▶│Execution │
-│  Request │     │            │     │         │     │          │
-└──────────┘     └────────────┘     └─────────┘     └────┬─────┘
-                       │                                  │
-                       │                                  ▼
-                       │           ┌────────────────────────────┐
-                       │           │    Executor → Coder        │
-                       │           │         ↓                  │
-                       │           │    Generated Code          │
-                       │           └────────────┬───────────────┘
-                       │                        │
-                       ▼                        ▼
-                 ┌──────────┐           ┌──────────────┐
-                 │  Result  │◀──────────│  Validation  │
-                 │          │           │  Layer       │
-                 └──────────┘           └──────────────┘
-                       │                        │
-                       │                 ┌──────┴──────┐
-                       │                 │  Reviewer   │
-                       │                 │  Validator  │
-                       │                 └─────────────┘
-                       ▼
-                 ┌──────────┐
-                 │  User    │
-                 │  Output  │
-                 └──────────┘
+```mermaid
+flowchart LR
+    subgraph Input
+        UserReq["📥 User Request"]
+    end
+
+    subgraph Processing
+        Orchestrator["🎯 Orchestrator"]
+        Planner["📋 Planner"]
+        Executor["⚡ Executor"]
+        Coder["💻 Coder"]
+    end
+
+    subgraph Validation
+        Reviewer["🔍 Reviewer"]
+        Validator["✅ Validator"]
+    end
+
+    subgraph Output
+        Result["📤 Result"]
+        UserOut["👤 User Output"]
+    end
+
+    UserReq --> Orchestrator
+    Orchestrator --> Planner
+    Planner --> Executor
+    Executor --> Coder
+    Coder --> Reviewer
+    Reviewer --> Validator
+    Validator --> Result
+    Result --> Orchestrator
+    Orchestrator --> UserOut
 ```
 
 ## 설계 원칙

@@ -8,43 +8,35 @@ sidebar_position: 4
 
 ### 상태 계층 구조
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                        STATE HIERARCHY                                   │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │                    GLOBAL STATE (System Level)                   │   │
-│  │  - Active sessions                                               │   │
-│  │  - System configuration                                          │   │
-│  │  - Resource allocation                                           │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                │                                        │
-│                                ▼                                        │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │                   SESSION STATE (Workflow Level)                 │   │
-│  │  - Task queue                                                    │   │
-│  │  - Execution history                                             │   │
-│  │  - Inter-agent communication logs                                │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                │                                        │
-│                                ▼                                        │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │                    AGENT STATE (Agent Level)                     │   │
-│  │  - Current task                                                  │   │
-│  │  - Working memory                                                │   │
-│  │  - Local context                                                 │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                │                                        │
-│                                ▼                                        │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │                     TASK STATE (Task Level)                      │   │
-│  │  - Task progress                                                 │   │
-│  │  - Intermediate results                                          │   │
-│  │  - Error state                                                   │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph Global["🌐 GLOBAL STATE (System Level)"]
+        G1["Active sessions"]
+        G2["System configuration"]
+        G3["Resource allocation"]
+    end
+
+    subgraph Session["📋 SESSION STATE (Workflow Level)"]
+        S1["Task queue"]
+        S2["Execution history"]
+        S3["Communication logs"]
+    end
+
+    subgraph Agent["🤖 AGENT STATE (Agent Level)"]
+        A1["Current task"]
+        A2["Working memory"]
+        A3["Local context"]
+    end
+
+    subgraph Task["✅ TASK STATE (Task Level)"]
+        T1["Task progress"]
+        T2["Intermediate results"]
+        T3["Error state"]
+    end
+
+    Global --> Session
+    Session --> Agent
+    Agent --> Task
 ```
 
 ## 상태 모델 정의

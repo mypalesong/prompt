@@ -8,31 +8,23 @@ sidebar_position: 3
 
 Planner Agent는 복잡한 태스크를 분석하고, 실행 가능한 세부 계획으로 분해하는 **전략가** 역할을 합니다.
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                            PLANNER                                       │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│   ┌─────────────┐                                                       │
-│   │   Complex   │                                                       │
-│   │    Task     │                                                       │
-│   └──────┬──────┘                                                       │
-│          │                                                              │
-│          ▼                                                              │
-│   ┌─────────────┐   ┌─────────────┐   ┌─────────────┐                  │
-│   │  Analysis   │──▶│Decomposition│──▶│  Planning   │                  │
-│   └─────────────┘   └─────────────┘   └─────────────┘                  │
-│          │                 │                 │                          │
-│          ▼                 ▼                 ▼                          │
-│   ┌─────────────────────────────────────────────────────────────┐      │
-│   │                    Execution Plan                            │      │
-│   │  - Ordered subtasks                                          │      │
-│   │  - Dependencies                                              │      │
-│   │  - Resource requirements                                     │      │
-│   │  - Risk assessment                                           │      │
-│   └─────────────────────────────────────────────────────────────┘      │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph Planner["📋 PLANNER"]
+        CT["📥 Complex Task"]
+        CT --> Analysis["🔍 Analysis"]
+        Analysis --> Decomposition["✂️ Decomposition"]
+        Decomposition --> Planning["📝 Planning"]
+
+        subgraph EP["📊 Execution Plan"]
+            EP1["Ordered subtasks"]
+            EP2["Dependencies"]
+            EP3["Resource requirements"]
+            EP4["Risk assessment"]
+        end
+
+        Planning --> EP
+    end
 ```
 
 ## 핵심 책임

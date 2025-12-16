@@ -14,14 +14,9 @@ Production-Level Prompt-Centric 멀티 에이전트 시스템 설계 가이드
 
 ### 1. Prompt-Centric Design
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    PROMPT = SPECIFICATION                    │
-│                                                             │
-│  프롬프트는 단순한 입력이 아닌, 에이전트의 행동을 정의하는    │
-│  "실행 가능한 명세서(Executable Specification)"입니다.        │
-└─────────────────────────────────────────────────────────────┘
-```
+:::info PROMPT = SPECIFICATION
+프롬프트는 단순한 입력이 아닌, 에이전트의 행동을 정의하는 **"실행 가능한 명세서(Executable Specification)"** 입니다.
+:::
 
 프롬프트 중심 설계의 핵심 원칙:
 
@@ -31,25 +26,19 @@ Production-Level Prompt-Centric 멀티 에이전트 시스템 설계 가이드
 
 ### 2. Role-Based Agent Architecture
 
-```
-                    ┌──────────────────┐
-                    │   Orchestrator   │
-                    │  (Task Router)   │
-                    └────────┬─────────┘
-                             │
-           ┌─────────────────┼─────────────────┐
-           │                 │                 │
-           ▼                 ▼                 ▼
-    ┌──────────┐      ┌──────────┐      ┌──────────┐
-    │  Planner │      │ Executor │      │ Reviewer │
-    └────┬─────┘      └────┬─────┘      └────┬─────┘
-         │                 │                  │
-         │           ┌─────┴─────┐           │
-         │           │           │           │
-         ▼           ▼           ▼           ▼
-    ┌────────┐  ┌────────┐  ┌────────┐  ┌────────┐
-    │ Coder  │  │ Tester │  │Debugger│  │Validator│
-    └────────┘  └────────┘  └────────┘  └────────┘
+```mermaid
+flowchart TB
+    Orchestrator["🎯 Orchestrator<br/>(Task Router)"]
+
+    Orchestrator --> Planner["📋 Planner"]
+    Orchestrator --> Executor["⚡ Executor"]
+    Orchestrator --> Reviewer["🔍 Reviewer"]
+
+    Planner --> Coder["💻 Coder"]
+    Executor --> Coder
+    Executor --> Tester["🧪 Tester"]
+    Executor --> Debugger["🐛 Debugger"]
+    Reviewer --> Validator["✅ Validator"]
 ```
 
 ### 3. Production-Ready 요구사항

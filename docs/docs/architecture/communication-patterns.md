@@ -8,28 +8,29 @@ sidebar_position: 3
 
 ### 통신 패턴 개요
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                     COMMUNICATION PATTERNS                               │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  1. REQUEST-RESPONSE        2. PUBLISH-SUBSCRIBE                        │
-│     ┌───┐    ┌───┐            ┌───┐                                    │
-│     │ A │───▶│ B │            │ A │───┐                                │
-│     └───┘◀───└───┘            └───┘   │   ┌───┐                        │
-│                                   ┌───▼───┤ B │                        │
-│  3. EVENT SOURCING           │ Topic │   └───┘                        │
-│     ┌──────────────┐             └───┬───┐                              │
-│     │ Event Store  │                 │   │ ┌───┐                       │
-│     └──────┬───────┘                 └───┼─┤ C │                       │
-│            │                             │ └───┘                        │
-│     ┌──────▼───────┐                                                   │
-│     │ State = Σ(e) │          4. CHOREOGRAPHY                          │
-│     └──────────────┘             ┌───┐   ┌───┐   ┌───┐                 │
-│                                  │ A │──▶│ B │──▶│ C │                 │
-│                                  └─▲─┘   └───┘   └─┬─┘                 │
-│                                    └───────────────┘                    │
-└─────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph RR["1️⃣ Request-Response"]
+        A1["A"] -->|request| B1["B"]
+        B1 -->|response| A1
+    end
+
+    subgraph PS["2️⃣ Publish-Subscribe"]
+        A2["A"] --> Topic["📢 Topic"]
+        Topic --> B2["B"]
+        Topic --> C2["C"]
+    end
+
+    subgraph ES["3️⃣ Event Sourcing"]
+        EventStore["📦 Event Store"]
+        EventStore --> State["State = Σ(events)"]
+    end
+
+    subgraph CH["4️⃣ Choreography"]
+        A4["A"] --> B4["B"]
+        B4 --> C4["C"]
+        C4 -->|feedback| A4
+    end
 ```
 
 ## 1. Request-Response Pattern

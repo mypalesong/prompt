@@ -8,44 +8,35 @@ sidebar_position: 5
 
 ### 에러 분류 체계
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                         ERROR TAXONOMY                                   │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │                    SYSTEM ERRORS (Recoverable)                   │   │
-│  │  - Network timeout                                               │   │
-│  │  - Rate limiting                                                 │   │
-│  │  - Resource exhaustion                                           │   │
-│  │  → Strategy: Retry with backoff                                  │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │                     LLM ERRORS (Partially Recoverable)           │   │
-│  │  - Invalid output format                                         │   │
-│  │  - Context length exceeded                                       │   │
-│  │  - Content policy violation                                      │   │
-│  │  → Strategy: Retry with modified prompt / fallback model         │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │                    AGENT ERRORS (Task-specific)                  │   │
-│  │  - Task execution failure                                        │   │
-│  │  - Validation failure                                            │   │
-│  │  - Inter-agent communication failure                             │   │
-│  │  → Strategy: Rollback / Alternative agent / Human escalation     │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
-│  ┌─────────────────────────────────────────────────────────────────┐   │
-│  │                   BUSINESS ERRORS (Non-recoverable)              │   │
-│  │  - Invalid user request                                          │   │
-│  │  - Permission denied                                             │   │
-│  │  - Resource not found                                            │   │
-│  │  → Strategy: Return error to user with guidance                  │   │
-│  └─────────────────────────────────────────────────────────────────┘   │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph System["🔧 SYSTEM ERRORS (Recoverable)"]
+        S1["Network timeout"]
+        S2["Rate limiting"]
+        S3["Resource exhaustion"]
+        S4["→ Retry with backoff"]
+    end
+
+    subgraph LLM["🤖 LLM ERRORS (Partial Recovery)"]
+        L1["Invalid output format"]
+        L2["Context length exceeded"]
+        L3["Content policy violation"]
+        L4["→ Modified prompt / Fallback"]
+    end
+
+    subgraph Agent["⚡ AGENT ERRORS (Task-specific)"]
+        A1["Task execution failure"]
+        A2["Validation failure"]
+        A3["Communication failure"]
+        A4["→ Rollback / Alternative / Escalation"]
+    end
+
+    subgraph Business["📋 BUSINESS ERRORS (Non-recoverable)"]
+        B1["Invalid user request"]
+        B2["Permission denied"]
+        B3["Resource not found"]
+        B4["→ Return error with guidance"]
+    end
 ```
 
 ## 에러 모델 정의

@@ -8,25 +8,22 @@ sidebar_position: 2
 
 Orchestrator는 멀티 에이전트 시스템의 **중앙 컨트롤러**입니다. 사용자 요청을 분석하고, 적절한 에이전트에게 태스크를 할당하며, 전체 워크플로우를 조율합니다.
 
-```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                          ORCHESTRATOR                                    │
-├─────────────────────────────────────────────────────────────────────────┤
-│                                                                         │
-│   ┌─────────────┐   ┌─────────────┐   ┌─────────────┐                  │
-│   │   Request   │   │    Task     │   │   Agent     │                  │
-│   │  Analyzer   │──▶│   Router    │──▶│  Dispatcher │                  │
-│   └─────────────┘   └─────────────┘   └─────────────┘                  │
-│          │                 │                 │                          │
-│          ▼                 ▼                 ▼                          │
-│   ┌─────────────────────────────────────────────────────────────┐      │
-│   │                    State Manager                             │      │
-│   │  - Session state                                             │      │
-│   │  - Task queue                                                │      │
-│   │  - Agent availability                                        │      │
-│   └─────────────────────────────────────────────────────────────┘      │
-│                                                                         │
-└─────────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph Orchestrator["🎯 ORCHESTRATOR"]
+        RA["📥 Request Analyzer"] --> TR["🔀 Task Router"]
+        TR --> AD["📤 Agent Dispatcher"]
+
+        subgraph SM["📊 State Manager"]
+            SS["Session state"]
+            TQ["Task queue"]
+            AA["Agent availability"]
+        end
+
+        RA --> SM
+        TR --> SM
+        AD --> SM
+    end
 ```
 
 ## 핵심 책임

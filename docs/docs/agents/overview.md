@@ -10,35 +10,35 @@ sidebar_position: 1
 
 ### 에이전트 계층 구조
 
-```
-                        ┌─────────────────────────┐
-                        │      ORCHESTRATOR       │
-                        │   (Central Controller)  │
-                        └───────────┬─────────────┘
-                                    │
-          ┌─────────────────────────┼─────────────────────────┐
-          │                         │                         │
-          ▼                         ▼                         ▼
-  ┌───────────────┐        ┌───────────────┐        ┌───────────────┐
-  │    PLANNER    │        │   EXECUTOR    │        │   REVIEWER    │
-  │ (Strategist)  │        │  (Operator)   │        │   (Quality)   │
-  └───────┬───────┘        └───────┬───────┘        └───────┬───────┘
-          │                        │                        │
-          │                  ┌─────┴─────┐                  │
-          │                  │           │                  │
-          ▼                  ▼           ▼                  ▼
-  ┌─────────────┐    ┌─────────────┐  ┌─────────────┐  ┌─────────────┐
-  │  Sub-task   │    │   CODER     │  │   TESTER    │  │  VALIDATOR  │
-  │  Planning   │    │ (Developer) │  │  (QA)       │  │  (Checker)  │
-  └─────────────┘    └─────────────┘  └─────────────┘  └─────────────┘
-                            │
-                  ┌─────────┼─────────┐
-                  │         │         │
-                  ▼         ▼         ▼
-           ┌──────────┐ ┌──────────┐ ┌──────────┐
-           │ Debugger │ │Documenter│ │ Security │
-           │          │ │          │ │ Auditor  │
-           └──────────┘ └──────────┘ └──────────┘
+```mermaid
+flowchart TB
+    Orchestrator["🎯 ORCHESTRATOR<br/>(Central Controller)"]
+
+    Planner["📋 PLANNER<br/>(Strategist)"]
+    Executor["⚡ EXECUTOR<br/>(Operator)"]
+    Reviewer["🔍 REVIEWER<br/>(Quality)"]
+
+    SubTask["📝 Sub-task Planning"]
+    Coder["💻 CODER<br/>(Developer)"]
+    Tester["🧪 TESTER<br/>(QA)"]
+    Validator["✅ VALIDATOR<br/>(Checker)"]
+
+    Debugger["🐛 Debugger"]
+    Documenter["📖 Documenter"]
+    Security["🔒 Security Auditor"]
+
+    Orchestrator --> Planner
+    Orchestrator --> Executor
+    Orchestrator --> Reviewer
+
+    Planner --> SubTask
+    Executor --> Coder
+    Executor --> Tester
+    Reviewer --> Validator
+
+    Coder --> Debugger
+    Coder --> Documenter
+    Coder --> Security
 ```
 
 ## Core Agents 요약
@@ -56,36 +56,43 @@ sidebar_position: 1
 
 ### 1. Sequential Handoff
 
-```
-Orchestrator → Planner → Executor → Coder → Reviewer → Validator
-     │                                                      │
-     └──────────────────── Result ◀─────────────────────────┘
+```mermaid
+flowchart LR
+    O["🎯 Orchestrator"] --> P["📋 Planner"]
+    P --> E["⚡ Executor"]
+    E --> C["💻 Coder"]
+    C --> R["🔍 Reviewer"]
+    R --> V["✅ Validator"]
+    V -->|Result| O
 ```
 
 ### 2. Parallel Execution
 
-```
-                    Orchestrator
-                         │
-           ┌─────────────┼─────────────┐
-           │             │             │
-           ▼             ▼             ▼
-        Coder A      Coder B       Coder C
-           │             │             │
-           └─────────────┼─────────────┘
-                         │
-                         ▼
-                     Reviewer
+```mermaid
+flowchart TB
+    Orchestrator["🎯 Orchestrator"]
+    CoderA["💻 Coder A"]
+    CoderB["💻 Coder B"]
+    CoderC["💻 Coder C"]
+    Reviewer["🔍 Reviewer"]
+
+    Orchestrator --> CoderA
+    Orchestrator --> CoderB
+    Orchestrator --> CoderC
+    CoderA --> Reviewer
+    CoderB --> Reviewer
+    CoderC --> Reviewer
 ```
 
 ### 3. Iterative Refinement
 
-```
-Coder ─────▶ Reviewer ─────▶ Validator
-  ▲              │               │
-  │              │ (issues)      │ (passed)
-  │              ▼               ▼
-  └────────── Feedback      Final Output
+```mermaid
+flowchart LR
+    Coder["💻 Coder"] --> Reviewer["🔍 Reviewer"]
+    Reviewer --> Validator["✅ Validator"]
+    Reviewer -->|issues| Feedback["💬 Feedback"]
+    Feedback --> Coder
+    Validator -->|passed| Final["📤 Final Output"]
 ```
 
 ## 에이전트 공통 인터페이스
@@ -242,31 +249,20 @@ coder_config = AgentConfig(
 
 ## 에이전트 라이프사이클
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│                    AGENT LIFECYCLE                                │
-├──────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│   ┌─────────┐     ┌─────────┐     ┌─────────┐     ┌─────────┐  │
-│   │ CREATED │────▶│  READY  │────▶│  BUSY   │────▶│COMPLETING│  │
-│   └─────────┘     └────┬────┘     └────┬────┘     └────┬────┘  │
-│                        │               │               │        │
-│                        │               │               ▼        │
-│                        │               │          ┌─────────┐  │
-│                        │               │          │COMPLETED│  │
-│                        │               │          └─────────┘  │
-│                        │               │                       │
-│                        │               ▼                       │
-│                        │          ┌─────────┐                  │
-│                        │          │  ERROR  │                  │
-│                        │          └────┬────┘                  │
-│                        │               │                       │
-│                        ▼               ▼                       │
-│                   ┌─────────┐     ┌─────────┐                  │
-│                   │SHUTDOWN │◀────│RECOVERING│                 │
-│                   └─────────┘     └─────────┘                  │
-│                                                                │
-└──────────────────────────────────────────────────────────────────┘
+```mermaid
+stateDiagram-v2
+    [*] --> CREATED
+    CREATED --> READY: initialize
+    READY --> BUSY: execute
+    BUSY --> COMPLETING: finish
+    COMPLETING --> COMPLETED: success
+    BUSY --> ERROR: failure
+    ERROR --> RECOVERING: recover
+    RECOVERING --> READY: recovered
+    RECOVERING --> SHUTDOWN: failed
+    READY --> SHUTDOWN: terminate
+    COMPLETED --> [*]
+    SHUTDOWN --> [*]
 ```
 
 ### 라이프사이클 관리
